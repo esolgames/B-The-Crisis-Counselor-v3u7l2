@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Crisis Counselor - Modal Strength Simulator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #080c18;
+            color: #f1f5f9;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+        }
+        .tech-hud {
+            font-family: 'Share Tech Mono', monospace;
+        }
+        /* Custom avatar animations */
+        @keyframes avatar-panic {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            20% { transform: translateY(-4px) rotate(-1deg); }
+            40% { transform: translateY(2px) rotate(1deg); }
+            60% { transform: translateY(-3px) rotate(0deg); }
+            80% { transform: translateY(1px) rotate(-0.5deg); }
+        }
+        .animate-panic {
+            animation: avatar-panic 0.5s ease-in-out infinite;
+        }
+        @keyframes success-bounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-12px) scale(1.05); filter: brightness(1.2); }
+        }
+        .animate-success {
+            animation: success-bounce 0.6s ease-out 1;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-4">
+
+    <div class="w-full max-w-md md:max-w-5xl bg-slate-900 rounded-[2.5rem] shadow-2xl border-4 border-slate-800 overflow-hidden flex flex-col md:flex-row min-h-[670px] relative">
+        
+        <!-- LEFT PANEL: SYSTEM STATS & MODAL RULES GUIDE -->
+        <div class="w-full md:w-5/12 bg-slate-950 p-5 flex flex-col justify-between border-b md:border-b-0 md:border-r-4 border-slate-800">
+            <div>
+                <!-- Brand Badge -->
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="bg-indigo-600 text-white p-2.5 rounded-2xl shadow-lg shadow-indigo-600/20 flex items-center justify-center">
+                        <i class="fa-solid fa-comments text-xl animate-pulse"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xs font-black uppercase tracking-widest text-indigo-400 tech-hud">CRISIS SIMULATOR v1.5</h1>
+                        <p class="text-[10px] text-slate-400">Unit 7 Lesson B Modals of Advice</p>
+                    </div>
+                </div>
+
+                <!-- Session Performance Scoreboard -->
+                <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800/80 mb-5 relative overflow-hidden">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Clients Assisted</span>
+                        <span id="progress-val-text" class="text-xs text-indigo-400 font-extrabold tech-hud">0 / 6 cleared</span>
+                    </div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="player-score-xp" class="text-3xl font-black text-emerald-400 tracking-tight tech-hud">0 XP</span>
+                        <span class="text-[9px] text-slate-500 font-black uppercase tracking-wider">Session Rating</span>
+                    </div>
+                    <!-- Session Progress Bar -->
+                    <div class="w-full bg-slate-800 h-2 mt-3 rounded-full overflow-hidden p-[1px]">
+                        <div id="session-progress" class="bg-gradient-to-r from-indigo-500 to-emerald-500 h-full w-0 transition-all duration-500 rounded-full"></div>
+                    </div>
+                </div>
+
+                <!-- Grammar Focus: Modal Strength Guides (Scaffolding Unit 7 Lesson B) -->
+                <div class="space-y-3">
+                    <span class="text-[10px] uppercase font-black text-slate-500 tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-graduation-cap text-indigo-400"></i> Modal Strength Rules
+                    </span>
+
+                    <div id="rule-could" class="bg-slate-900/40 p-3 rounded-xl border border-slate-800/80 transition-all">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-bold text-slate-200">could (Suggestions)</span>
+                            <span class="text-[9px] bg-slate-850 text-emerald-400 px-1.5 py-0.5 rounded font-black uppercase tech-hud">Light</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            Use <strong class="text-emerald-400">could</strong> to offer light suggestions or options for non-emergency situations.
+                            <br><span class="italic text-[10px] text-slate-500">"You could take the bus, or you could walk."</span>
+                        </p>
+                    </div>
+
+                    <div id="rule-should" class="bg-slate-900/40 p-3 rounded-xl border border-slate-800/80 transition-all">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-bold text-slate-200">should (Advice)</span>
+                            <span class="text-[9px] bg-slate-850 text-rose-400 px-1.5 py-0.5 rounded font-black uppercase tech-hud">Strong</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            Use <strong class="text-rose-400">should</strong> to offer strong, urgent advice for financial crises or emergencies.
+                            <br><span class="italic text-[10px] text-slate-500">"You should talk to your landlord about the rent."</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Speaker controls -->
+            <div class="mt-6 pt-3 border-t border-slate-800 flex justify-between items-center text-[11px] text-slate-400">
+                <button onclick="toggleAudioSpeed()" class="hover:text-indigo-400 transition-colors flex items-center gap-1.5 font-bold">
+                    <i class="fa-solid fa-sliders"></i> Reader Speed: <span id="speed-label">Normal</span>
+                </button>
+                <button onclick="openHelpModal()" class="hover:text-indigo-400 transition-colors font-bold flex items-center gap-1">
+                    <i class="fa-solid fa-circle-question"></i> Help Desk
+                </button>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: INTERACTIVE VIDEO CALL SIMULATOR -->
+        <div class="w-full md:w-7/12 p-4 md:p-6 flex flex-col justify-between bg-slate-900 relative">
+            
+            <!-- Video Call Terminal Header -->
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800/80 mb-3">
+                <div class="flex items-center gap-2">
+                    <span id="call-status-indicator" class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+                    <span id="session-client-tag" class="text-xs font-black uppercase tracking-widest text-slate-300 tech-hud">Live Call: Mr. Jackson</span>
+                </div>
+                <div class="flex gap-1.5">
+                    <span class="bg-slate-800 px-2 py-0.5 rounded text-[10px] text-slate-400 font-bold tech-hud">MUTE</span>
+                    <span class="bg-rose-500/20 text-rose-400 px-2 py-0.5 rounded text-[10px] font-bold tech-hud">REC</span>
+                </div>
+            </div>
+
+            <!-- VIDEO FEED CONSOLE WITH VECTOR CLIENT FACE -->
+            <div id="video-feed-panel" class="relative bg-slate-950 border-2 border-slate-800 rounded-3xl p-4 overflow-hidden min-h-[255px] flex flex-col justify-between shadow-2xl">
+                <!-- Video scan lines & lens glow -->
+                <div class="absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-slate-900 to-transparent pointer-events-none opacity-40"></div>
+                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-slate-900/5 via-slate-950/80 to-slate-950 pointer-events-none z-10"></div>
+
+                <!-- Custom Client SVG Face representing initial panicked state -->
+                <div class="flex items-center justify-center flex-grow py-1 relative z-10">
+                    <svg id="client-avatar-svg" class="w-36 h-34 mt-1 transition-all duration-300" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Hair Back -->
+                        <g id="hair-back"></g>
+                        <!-- Head skin tone base -->
+                        <circle cx="50" cy="50" r="26" fill="#fdc590" id="skin-node" />
+                        <!-- Eyebrows (Slanted stressed eyebrows) -->
+                        <path id="eyebrow-left" d="M34,42 Q38,44 44,40" stroke="#1a0f00" stroke-width="2.5" stroke-linecap="round" fill="none" />
+                        <path id="eyebrow-right" d="M56,40 Q62,44 66,42" stroke="#1a0f00" stroke-width="2.5" stroke-linecap="round" fill="none" />
+                        <!-- Eyes (Stressed small circles) -->
+                        <circle id="eye-left" cx="41" cy="48" r="3.5" fill="#1e1b4b" />
+                        <circle id="eye-right" cx="59" cy="48" r="3.5" fill="#1e1b4b" />
+                        <!-- Red panic blush -->
+                        <g id="blush-circles" class="transition-opacity duration-300">
+                            <circle cx="34" cy="54" r="4.5" fill="#ef4444" opacity="0.45" />
+                            <circle cx="66" cy="54" r="4.5" fill="#ef4444" opacity="0.45" />
+                        </g>
+                        <!-- Sad curve mouth -->
+                        <path id="client-mouth" d="M42,65 Q50,56 58,65" stroke="#1e1b4b" stroke-width="3.5" stroke-linecap="round" fill="none" />
+                        <!-- Hair Front -->
+                        <g id="hair-front"></g>
+                        <!-- Glasses / Extras -->
+                        <g id="avatar-accessories"></g>
+                    </svg>
+                </div>
+
+                <!-- Dialogue Speech Bubble Overlay inside Zoom Video -->
+                <div class="bg-indigo-950/95 border border-indigo-500/30 rounded-2xl p-3 relative z-10 max-w-sm mx-auto text-center shadow-lg">
+                    <p id="client-speech-bubble" class="text-xs sm:text-sm font-semibold leading-relaxed text-indigo-200">
+                        "Wait to establish call connection..."
+                    </p>
+                    <button id="client-listen-btn" onclick="speakActiveProblem()" class="mt-2 text-[10px] bg-indigo-900 hover:bg-indigo-800 text-indigo-300 hover:text-white px-2.5 py-1 rounded-lg transition-all inline-flex items-center gap-1.5 font-bold">
+                        <i class="fa-solid fa-volume-high"></i> Listen Problem
+                    </button>
+                </div>
+            </div>
+
+            <!-- ADVICE SELECTION DECKS -->
+            <div class="mt-4 space-y-3">
+                <span class="text-[10px] uppercase font-black text-slate-500 tracking-wider text-center block">
+                    Choose the response with the correct modal strength (`could` vs. `should`):
+                </span>
+
+                <div class="grid grid-cols-1 gap-2.5">
+                    
+                    <!-- CHOICE A BUTTON -->
+                    <button id="btn-choice-a" onclick="evaluateCounselingAnswer('A')" class="bg-slate-950 border-2 border-slate-800 hover:border-indigo-500/50 rounded-2xl p-4 text-left transition-all active:scale-[0.99] relative group flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 group-hover:bg-indigo-500 group-hover:text-slate-950 transition-colors">
+                            A
+                        </span>
+                        <div>
+                            <p id="text-choice-a" class="text-xs sm:text-sm font-bold text-slate-300 group-hover:text-white transition-colors leading-relaxed">
+                                Option choice A loading...
+                            </p>
+                            <span class="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1 block">Counselor Option</span>
+                        </div>
+                    </button>
+
+                    <!-- CHOICE B BUTTON -->
+                    <button id="btn-choice-b" onclick="evaluateCounselingAnswer('B')" class="bg-slate-950 border-2 border-slate-800 hover:border-indigo-500/50 rounded-2xl p-4 text-left transition-all active:scale-[0.99] relative group flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 group-hover:bg-indigo-500 group-hover:text-slate-950 transition-colors">
+                            B
+                        </span>
+                        <div>
+                            <p id="text-choice-b" class="text-xs sm:text-sm font-bold text-slate-300 group-hover:text-white transition-colors leading-relaxed">
+                                Option choice B loading...
+                            </p>
+                            <span class="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1 block">Alternative Option</span>
+                        </div>
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- SYSTEMS LOGS SYSTEM FEEDBACK PANEL -->
+            <div class="w-full bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-center min-h-[64px] flex flex-col justify-center mt-4">
+                <span class="text-[8px] uppercase tracking-wider text-indigo-400 font-extrabold block mb-0.5">Systems Audit Logs</span>
+                <p id="systems-compiled-log-text" class="text-xs text-slate-400 italic">
+                    Analyze the client's problem to determine advice priority...
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ONBOARDING GUIDE MODAL -->
+    <div id="tutorial-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 rounded-[2.5rem] max-w-sm w-full p-6 shadow-2xl border-4 border-slate-800 text-center">
+            <div class="w-16 h-16 bg-indigo-500/10 text-indigo-400 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl border border-indigo-500/20">
+                <i class="fa-solid fa-graduation-cap animate-pulse"></i>
+            </div>
+            <h3 class="font-black text-2xl text-white tracking-wide tech-hud">CRISIS SIMULATOR</h3>
+            <p class="text-sm text-slate-400 mt-1 mb-6">
+                Help neighborhood clients resolve their problems by selecting advice with the correct modal strength!
+            </p>
+            <div class="space-y-3 text-left text-xs text-slate-300 mb-6 bg-slate-950 p-4 rounded-2xl border border-slate-800 leading-relaxed font-medium">
+                <div class="flex gap-3">
+                    <span class="font-extrabold text-indigo-400 tech-hud">1.</span>
+                    <span>Listen to the client's problem over the live call feed.</span>
+                </div>
+                <div class="flex gap-3">
+                    <span class="font-extrabold text-indigo-400 tech-hud">2.</span>
+                    <span>Evaluate the urgency: use <strong class="text-emerald-400">could</strong> for casual options, or <strong class="text-rose-400">should</strong> for strong advice.</span>
+                </div>
+                <div class="flex gap-3">
+                    <span class="font-extrabold text-indigo-400 tech-hud">3.</span>
+                    <span>Earn points and watch clients study, smile, and resolve their problems!</span>
+                </div>
+            </div>
+            <button onclick="closeHelpModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-4 px-6 rounded-2xl transition-all shadow-lg shadow-indigo-600/20 tech-hud tracking-wider uppercase">
+                Establish Connection
+            </button>
+        </div>
+    </div>
+
+    <!-- SUMMARY ASSESSMENT OVERLAY REPORT CARD -->
+    <div id="evaluation-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 rounded-[2.5rem] max-w-md w-full p-6 md:p-8 shadow-2xl border-4 border-slate-800 text-center">
+            <div class="w-20 h-20 bg-emerald-500/10 text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl border border-emerald-500/20 animate-pulse">
+                <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+            <h3 class="font-black text-3xl text-white tracking-tight tech-hud">SHIFT COMPLETED</h3>
+            <span class="text-xs uppercase tracking-widest font-extrabold text-indigo-400">Certified Crisis Specialist</span>
+
+            <p class="text-sm text-slate-400 mt-2 mb-6 leading-relaxed">
+                You successfully counseled all neighborhood clients and helped them select correct modal solutions!
+            </p>
+
+            <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 flex justify-around mb-6 text-center">
+                <div>
+                    <span class="block text-xs font-semibold text-slate-500 font-medium">Clients Advised</span>
+                    <span class="text-2xl font-black text-indigo-400 tech-hud" id="final-completed-val">0 / 0</span>
+                </div>
+                <div class="border-l border-slate-800"></div>
+                <div>
+                    <span class="block text-xs font-semibold text-slate-500 font-medium">Session Score</span>
+                    <span class="text-2xl font-black text-emerald-400 tech-hud" id="final-xp-val">400 XP</span>
+                </div>
+            </div>
+
+            <button onclick="restartSystemsShift()" class="w-full bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white font-extrabold py-4 px-6 rounded-2xl transition-all shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2 tech-hud tracking-widest uppercase">
+                <i class="fa-solid fa-rotate-left"></i> Run Another Session
+            </button>
+        </div>
+    </div>
+
+    <!-- Alert / System notification status toast -->
+    <div id="system-hud-toast" class="fixed top-4 left-1/2 -translate-x-1/2 bg-slate-950 text-white text-xs font-bold px-4 py-3.5 rounded-2xl shadow-2xl border-2 border-slate-800 flex items-center gap-2.5 transform translate-y-[-100px] opacity-0 transition-all duration-300 z-50">
+        <i id="toast-icon" class="fa-solid fa-circle-exclamation text-indigo-400"></i>
+        <span id="toast-message">Contacting video desk...</span>
+    </div>
+
+    <script>
+        // --- ESOL ADULT SITUATION PROBLEMS DATABASE (Modals of could / should - Unit 7 Lesson B) ---
+        const SCENARIOS_DB = [
+            {
+                id: 1,
+                clientName: "Mr. Jackson",
+                statement: "My car broke down this morning on my way to work! I don't know what to do.",
+                urgency: "low", // Casual suggestions -> could
+                optionCorrect: "You could take the bus, or you could ask a coworker for a ride.",
+                optionDistractor: "You should buy a brand new sports car today.", // Unrealistic should advice
+                correctFeedback: "Ah, that is a good suggestion! I'll take the bus today.",
+                style: {
+                    skinColor: "#8d5524",
+                    hairColor: "#1a0f00",
+                    hairStyle: "short",
+                    glasses: false
+                }
+            },
+            {
+                id: 2,
+                clientName: "Ms. Clark",
+                statement: "My rent is going up one hundred and fifty dollars next month! I can't afford it.",
+                urgency: "high", // Serious financial crisis -> should
+                optionCorrect: "You should talk to your landlord, or you should look for a cheaper apartment.",
+                optionDistractor: "You could just ignore your landlord and not pay.", // Dangerous advice
+                correctFeedback: "Yes, you are right. I should talk to my landlord immediately.",
+                style: {
+                    skinColor: "#ffdbac",
+                    hairColor: "#f59e0b",
+                    hairStyle: "medium",
+                    glasses: true
+                }
+            },
+            {
+                id: 3,
+                clientName: "Youssef",
+                statement: "Oh no! I am at the grocery store checkout register, and I don't have enough cash for these groceries!",
+                urgency: "high", // High urgency checkout emergency -> should
+                optionCorrect: "You should use your credit card, or you should put some items back.",
+                optionDistractor: "You could wait in the store for five hours.", // Impractical options
+                correctFeedback: "That's strong advice. I should use my credit card for these groceries.",
+                style: {
+                    skinColor: "#e0ac69",
+                    hairColor: "#27272a",
+                    hairStyle: "short",
+                    glasses: false
+                }
+            },
+            {
+                id: 4,
+                clientName: "Helene",
+                statement: "My washing machine broke and I can't afford a new one. My laundry is piling up!",
+                urgency: "low", // Non-emergency options -> could
+                optionCorrect: "You could go to a local laundromat, or you could look for a used machine online.",
+                optionDistractor: "You should buy an expensive new luxury machine.", // Unrealistic
+                correctFeedback: "Good suggestion! I could check online for a cheap used one.",
+                style: {
+                    skinColor: "#ffdbac",
+                    hairColor: "#4c1d95",
+                    hairStyle: "long",
+                    glasses: true
+                }
+            },
+            {
+                id: 5,
+                clientName: "Teresa",
+                statement: "Look at my head! I got a terrible haircut and I have a job interview tomorrow morning.",
+                urgency: "low", // Casual option -> could
+                optionCorrect: "You could style it differently, or you could wear a nice hair accessory.",
+                optionDistractor: "You should cancel the interview and stay home.", // Too extreme
+                correctFeedback: "That makes sense. I could style it differently. Thank you!",
+                style: {
+                    skinColor: "#fbcfe8",
+                    hairColor: "#db2777",
+                    hairStyle: "medium",
+                    glasses: false
+                }
+            },
+            {
+                id: 6,
+                clientName: "Melinda",
+                statement: "My neighbors are playing extremely loud music and screaming at two a.m. I can't sleep!",
+                urgency: "high", // Disruptive crisis -> should
+                optionCorrect: "You should talk to them tomorrow, or you should speak to the building manager.",
+                optionDistractor: "You could scream loudly at them through the wall.", // Poor advice
+                correctFeedback: "I agree. I should report this to the building manager in the morning.",
+                style: {
+                    skinColor: "#fdc590",
+                    hairColor: "#1e293b",
+                    hairStyle: "long",
+                    glasses: false
+                }
+            }
+        ];
+
+        // --- GAME APPLICATION STATE VARIABLES ---
+        let levelsPool = [...SCENARIOS_DB];
+        let currentIdx = 0;
+        let successfulCounsels = 0;
+        let mistakesMade = 0;
+        let speakingTempo = 0.95; // Supportive ESOL speaking rate
+
+        // --- WEB AUDIO CABINET CHIP SYNTHESIZERS ---
+        const CabinetAudio = {
+            playTick: function() {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.04, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.05);
+                } catch(e) {}
+            },
+            playChimeCorrect: function() {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc1 = ctx.createOscillator();
+                    const osc2 = ctx.createOscillator();
+                    const gain = ctx.createGain();
+
+                    osc1.type = 'sine';
+                    osc1.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+                    osc1.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1); // E5
+                    osc1.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2); // G5
+
+                    osc2.type = 'triangle';
+                    osc2.frequency.setValueAtTime(1046.50, ctx.currentTime); // C6
+                    osc2.frequency.setValueAtTime(1318.51, ctx.currentTime + 0.1); // E6
+
+                    gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+
+                    osc1.connect(gain);
+                    osc2.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    osc1.start();
+                    osc2.start();
+                    osc1.stop(ctx.currentTime + 0.4);
+                    osc2.stop(ctx.currentTime + 0.4);
+                } catch(e) {}
+            },
+            playBuzzerWarning: function() {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(130, ctx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(80, ctx.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.35);
+                } catch(e) {}
+            }
+        };
+
+        // --- LIFECYCLE INITIALIZER DESK ---
+        window.addEventListener('load', () => {
+            shuffleDatabase(levelsPool);
+
+            if (!localStorage.getItem('esol_counselor_onboarding')) {
+                openHelpModal();
+            } else {
+                closeHelpModal();
+            }
+        });
+
+        // --- RENDER DYNAMIC LEVEL DATA ---
+        function loadCounselLevel() {
+            if (currentIdx >= levelsPool.length) {
+                concludeSystemsShift();
+                return;
+            }
+
+            const data = levelsPool[currentIdx];
+
+            // Heading tags
+            const labelTag = document.getElementById('session-client-tag');
+            if (labelTag) labelTag.innerText = `Live Call: ${data.clientName}`;
+
+            // Reset Client face model
+            renderClientSVG(data);
+
+            // Shuffling correct / incorrect choices visually to prevent simple position memory
+            const shuffleA = Math.random() > 0.5;
+            const textA = document.getElementById('text-choice-a');
+            const textB = document.getElementById('text-choice-b');
+
+            if (textA && textB) {
+                if (shuffleA) {
+                    textA.innerText = data.optionCorrect;
+                    textB.innerText = data.optionDistractor;
+                    textA.setAttribute('data-correct', 'true');
+                    textB.setAttribute('data-correct', 'false');
+                } else {
+                    textA.innerText = data.optionDistractor;
+                    textB.innerText = data.optionCorrect;
+                    textA.setAttribute('data-correct', 'false');
+                    textB.setAttribute('data-correct', 'true');
+                }
+            }
+
+            // Restore speech status labels
+            const bubble = document.getElementById('client-speech-bubble');
+            if (bubble) bubble.innerText = `Connecting call...`;
+
+            // Progress HUD statistics
+            const progressValText = document.getElementById('progress-val-text');
+            if (progressValText) {
+                progressValText.innerText = `${currentIdx} / ${levelsPool.length} cleared`;
+            }
+            const progressPercent = (currentIdx / levelsPool.length) * 100;
+            const sessionProgress = document.getElementById('session-progress');
+            if (sessionProgress) {
+                sessionProgress.style.width = `${progressPercent}%`;
+            }
+
+            // Reset logs text
+            const logText = document.getElementById('systems-compiled-log-text');
+            if (logText) {
+                logText.innerHTML = `
+                    <span class="text-slate-500 italic">Call established. Listen to the client and select advice...</span>
+                `;
+            }
+
+            resetRuleHighlights();
+            CabinetAudio.playTick();
+
+            // Speak problem statement automatically after load
+            setTimeout(() => {
+                speakActiveProblem();
+            }, 800);
+        }
+
+        // --- DYNAMIC SVG CLIENT FACE CREATIONS ---
+        function renderClientSVG(data) {
+            const skinNode = document.getElementById('skin-node');
+            if (skinNode) skinNode.setAttribute('fill', data.style.skinColor);
+
+            const hairBack = document.getElementById('hair-back');
+            const hairFront = document.getElementById('hair-front');
+            const accessories = document.getElementById('avatar-accessories');
+
+            // Apply sad slanted eyebrows, panicked blush and sad mouth curves initially
+            setSVGExpressions('stressed');
+
+            // Build Hair configurations
+            if (hairBack && hairFront && accessories) {
+                hairBack.innerHTML = "";
+                hairFront.innerHTML = "";
+                accessories.innerHTML = "";
+
+                if (data.style.hairStyle === 'long') {
+                    hairBack.innerHTML = `<path d="M22,46 Q10,75 25,92 Q50,92 75,92 Q90,75 78,46 Z" fill="${data.style.hairColor}" />`;
+                    hairFront.innerHTML = `
+                        <path d="M24,46 Q50,20 76,46 Q65,28 50,30 Q35,28 24,46" fill="${data.style.hairColor}" />
+                    `;
+                } else if (data.style.hairStyle === 'medium') {
+                    hairBack.innerHTML = `<circle cx="50" cy="45" r="28" fill="${data.style.hairColor}" />`;
+                    hairFront.innerHTML = `
+                        <path d="M24,45 Q50,24 76,45 Q65,34 50,36 Q35,34 24,45" fill="${data.style.hairColor}" />
+                    `;
+                } else { // short boy cut
+                    hairBack.innerHTML = `<circle cx="50" cy="42" r="28" fill="${data.style.hairColor}" />`;
+                    hairFront.innerHTML = `
+                        <path d="M24,44 Q50,20 76,44 Q60,35 50,35 Q40,35 24,44" fill="${data.style.hairColor}" />
+                    `;
+                }
+
+                // Append glasses if styled
+                if (data.style.glasses) {
+                    accessories.innerHTML = `
+                        <circle cx="39" cy="48" r="8" stroke="#f59e0b" stroke-width="2.5" fill="none" />
+                        <circle cx="61" cy="48" r="8" stroke="#f59e0b" stroke-width="2.5" fill="none" />
+                        <line x1="47" y1="48" x2="53" y2="48" stroke="#f59e0b" stroke-width="2.5" />
+                    `;
+                }
+            }
+
+            // Start live jitter shake to simulate client's anxiety
+            const svgNode = document.getElementById('client-avatar-svg');
+            if (svgNode) {
+                svgNode.classList.add('animate-panic');
+            }
+        }
+
+        function setSVGExpressions(mode) {
+            const eyebrowL = document.getElementById('eyebrow-left');
+            const eyebrowR = document.getElementById('eyebrow-right');
+            const mouth = document.getElementById('client-mouth');
+            const blush = document.getElementById('blush-circles');
+
+            if (eyebrowL && eyebrowR && mouth && blush) {
+                if (mode === 'stressed') {
+                    eyebrowL.setAttribute('d', "M32,42 Q38,44 44,40");
+                    eyebrowR.setAttribute('d', "M56,40 Q62,44 68,42");
+                    mouth.setAttribute('d', "M42,65 Q50,56 58,65");
+                    mouth.setAttribute('fill', 'none');
+                    blush.style.opacity = "1";
+                } else if (mode === 'happy') {
+                    // neutral straight brows, red blush fades out, happy smile
+                    eyebrowL.setAttribute('d', "M32,38 Q38,34 44,38");
+                    eyebrowR.setAttribute('d', "M56,38 Q62,34 68,38");
+                    mouth.setAttribute('d', "M42,58 Q50,68 58,58 Z");
+                    mouth.setAttribute('fill', '#4c1d95');
+                    blush.style.opacity = "0";
+                }
+            }
+        }
+
+        // --- ANSWER VERIFICATION ---
+        function evaluateCounselingAnswer(selectedLetter) {
+            const btn = document.getElementById(`btn-choice-${selectedLetter.toLowerCase()}`);
+            if (!btn) return;
+
+            const isCorrect = btn.querySelector('p').getAttribute('data-correct') === 'true';
+            const data = levelsPool[currentIdx];
+
+            if (isCorrect) {
+                // SUCCESS! Correct modal strength applied
+                CabinetAudio.playChimeCorrect();
+                successfulCounsels++;
+
+                // Stop active panic shaking jitter
+                const svgNode = document.getElementById('client-avatar-svg');
+                if (svgNode) {
+                    svgNode.classList.remove('animate-panic');
+                    svgNode.classList.add('animate-success');
+                }
+
+                // Change client face to smile
+                setSVGExpressions('happy');
+
+                // Render success speech bubble
+                const bubble = document.getElementById('client-speech-bubble');
+                if (bubble) {
+                    bubble.innerText = `"${data.correctFeedback}"`;
+                }
+
+                // Read correct feedback back spoken
+                speakFeedback(data.correctFeedback);
+
+                // Systems Audit Log feedback updates
+                const logText = document.getElementById('systems-compiled-log-text');
+                if (logText) {
+                    logText.innerHTML = `
+                        <span class="text-emerald-400 font-bold block text-[10px] tracking-wider mb-0.5">Verification Clearance:</span>
+                        "${data.optionCorrect}"
+                    `;
+                }
+
+                showToast("Perfect! Modal strength certified.", "fa-circle-check");
+
+                // Proceed level transition timer
+                setTimeout(() => {
+                    if (svgNode) svgNode.classList.remove('animate-success');
+                    currentIdx++;
+                    updateHUDStats();
+                    loadCounselLevel();
+                }, 3200);
+
+            } else {
+                // INCORRECT! Modal strength too weak/too strong
+                mistakesMade++;
+                CabinetAudio.playBuzzerWarning();
+
+                // Add card wobble
+                btn.classList.add('error-shake', 'border-rose-500');
+                setTimeout(() => btn.classList.remove('error-shake', 'border-rose-500'), 400);
+
+                // Highlight grammar helper rule corresponding to scenario urgency
+                showRuleHighlightIndicator(data.urgency);
+
+                showToast("Incorrect modal! Inspect advice urgency.", "fa-triangle-exclamation");
+            }
+        }
+
+        // --- RULE CUE HIGHLIGHTINGS ---
+        function showRuleHighlightIndicator(urgency) {
+            resetRuleHighlights();
+            let el = null;
+
+            if (urgency === 'low') {
+                el = document.getElementById('rule-could');
+            } else if (urgency === 'high') {
+                el = document.getElementById('rule-should');
+            }
+
+            if (el) {
+                el.className = "bg-indigo-950 p-3 rounded-xl border-2 border-indigo-500 shadow-lg shadow-indigo-500/20 transition-all scale-[1.03]";
+            }
+        }
+
+        function resetRuleHighlights() {
+            const ruleCould = document.getElementById('rule-could');
+            const ruleShould = document.getElementById('rule-should');
+
+            if (ruleCould) ruleCould.className = "bg-slate-900/40 p-3 rounded-xl border border-slate-800/80 transition-all";
+            if (ruleShould) ruleShould.className = "bg-slate-900/40 p-3 rounded-xl border border-slate-800/80 transition-all";
+        }
+
+        // --- ORAL VOICE READERS (TTS) ---
+        function speakActiveProblem() {
+            if (!('speechSynthesis' in window)) return;
+            const data = levelsPool[currentIdx];
+
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(data.statement);
+            utterance.lang = 'en-US';
+            utterance.rate = speakingTempo;
+
+            // Simple mouth-flap simulation timer
+            utterance.onstart = () => {
+                let count = 0;
+                
+                const bubble = document.getElementById('client-speech-bubble');
+                if (bubble) bubble.innerText = `Connecting audio...`;
+
+                const mouthTimer = setInterval(() => {
+                    const mouth = document.getElementById('client-mouth');
+                    if (!mouth || window.speechSynthesis.speaking === false) {
+                        clearInterval(mouthTimer);
+                        // Reset mouth expression
+                        if (mouth) mouth.setAttribute('d', "M42,65 Q50,56 58,65");
+                        return;
+                    }
+                    mouth.setAttribute('d', count % 2 === 0 ? "M44,61 C44,56 56,56 56,61 C56,66 44,66 44,61 Z" : "M42,65 Q50,56 58,65");
+                    count++;
+                }, 160);
+            };
+
+            utterance.onend = () => {
+                const bubble = document.getElementById('client-speech-bubble');
+                if (bubble) {
+                    bubble.innerText = `"${data.statement}"`;
+                }
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function speakFeedback(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = speakingTempo;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function toggleAudioSpeed() {
+            const label = document.getElementById('speed-label');
+            if (label) {
+                if (speakingTempo === 0.95) {
+                    speakingTempo = 0.7;
+                    label.innerText = "Slow 🐢";
+                    showToast("Speech reader rate set to Slow", "fa-sliders");
+                } else {
+                    speakingTempo = 0.95;
+                    label.innerText = "Normal";
+                    showToast("Speech reader rate set to Normal", "fa-sliders");
+                }
+            }
+        }
+
+        // --- SYSTEM HUD UPDATES ---
+        function updateHUDStats() {
+            const totalAssigned = successfulCounsels + mistakesMade;
+            const accuracyVal = totalAssigned === 0 ? 100 : Math.round((successfulCounsels / totalAssigned) * 100);
+            
+            const element = document.getElementById('player-score-xp');
+            if (element) {
+                element.innerText = `${successfulCounsels * 100} XP`;
+                
+                if (accuracyVal >= 85) {
+                    element.className = "text-3xl font-black text-emerald-400 tracking-tight tech-hud";
+                } else if (accuracyVal >= 65) {
+                    element.className = "text-3xl font-black text-amber-400 tracking-tight tech-hud";
+                } else {
+                    element.className = "text-3xl font-black text-rose-500 tracking-tight tech-hud";
+                }
+            }
+        }
+
+        function concludeSystemsShift() {
+            const totalAssigned = successfulCounsels + mistakesMade;
+            const finalRating = totalAssigned === 0 ? 100 : Math.round((successfulCounsels / totalAssigned) * 100);
+
+            const finalCompletedVal = document.getElementById('final-completed-val');
+            if (finalCompletedVal) {
+                finalCompletedVal.innerText = `${successfulCounsels} / ${levelsPool.length}`;
+            }
+            const finalXpVal = document.getElementById('final-xp-val');
+            if (finalXpVal) {
+                finalXpVal.innerText = `${successfulCounsels * 100} XP`;
+            }
+
+            const modal = document.getElementById('evaluation-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+            }
+        }
+
+        // --- UTILITY TOAST NOTIFICATIONS ---
+        function showToast(message, icon) {
+            const toast = document.getElementById('system-hud-toast');
+            const msgNode = document.getElementById('toast-message');
+            const iconNode = document.getElementById('toast-icon');
+
+            if (toast && msgNode && iconNode) {
+                msgNode.innerText = message;
+                iconNode.className = `fa-solid ${icon} text-indigo-400 text-sm`;
+
+                toast.style.transform = "translateY(0px)";
+                toast.style.opacity = "1";
+
+                setTimeout(() => {
+                    toast.style.transform = "translateY(-100px)";
+                    toast.style.opacity = "0";
+                }, 2500);
+            }
+        }
+
+        function shuffleDatabase(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function restartSystemsShift() {
+            const modal = document.getElementById('evaluation-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+            currentIdx = 0;
+            successfulCounsels = 0;
+            mistakesMade = 0;
+
+            shuffleDatabase(levelsPool);
+            updateHUDStats();
+            loadCounselLevel();
+        }
+
+        // --- ONBOARDING ACTIONS ---
+        function openHelpModal() {
+            const modal = document.getElementById('tutorial-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+            }
+        }
+
+        function closeHelpModal() {
+            localStorage.setItem('esol_counselor_onboarding', 'completed');
+            const modal = document.getElementById('tutorial-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+            restartSystemsShift();
+        }
+    </script>
+</body>
+</html>
